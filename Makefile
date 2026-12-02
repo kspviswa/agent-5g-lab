@@ -1,23 +1,16 @@
 PYTHON := .venv/bin/python
 export PATH := $(HOME)/.local/bin:$(PATH)
 
-.PHONY: install setup system-packages run run-foreground stop status logs clean test \
+.PHONY: install setup run run-foreground stop status logs clean test \
 	demo-happy-path demo-amf-overload demo-upf-failure \
 	approve-remediation reject-remediation report events \
 	inject-amf-overload inject-upf-failure degrade-gnb sam-sync-model
 
-# WebKitGTK 4.1 is what the installed Agent Mesh Desktop binary links.
-SYSTEM_PACKAGES := libwebkit2gtk-4.1-0 libgtk-3-0 libssl3
-
 install: setup
 
-setup: system-packages
+setup:
 	python3 -m venv .venv
 	$(PYTHON) -m pip install -e ".[dev]"
-
-system-packages:
-	sudo apt-get update
-	sudo apt-get install -y $(SYSTEM_PACKAGES)
 
 run:
 	mkdir -p .run data

@@ -258,8 +258,9 @@ def sam_sync() -> None:
     if probe.returncode != 0:
         sys.stderr.write(probe.stderr or probe.stdout)
         raise SystemExit(
-            "sam cannot start. Install the desktop libraries, then rerun:\n"
-            "  make setup"
+            "sam --help failed. The installed build is the desktop app. "
+            "This server has no display, so the window and the :8800 portal "
+            "are not used. Lab demos use make run."
         )
     subprocess.run(
         [str(binary), "config", "apply", "-m", str(manifest)],

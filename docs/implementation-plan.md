@@ -134,7 +134,7 @@ No Solace Cloud token, license key, or broker password is required.
 
 ## 9. Manual steps
 
-1. Install WebKitGTK with `make setup` or `make install`. Both run `sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libssl3`, then create the Python virtualenv.
+1. This host is headless. `make setup` and `make install` only create the Python virtualenv. They do not install WebKit or GTK, and they do not start the desktop window.
 2. Start `solace-agent-mesh` from a session that has a display, or use the portal if the process binds port 8800.
 3. Open `http://127.0.0.1:8100/settings` and save the base URL, model, and API key.
 4. Run `make sam-sync-model` after the desktop app is up so portal chat uses that same model.

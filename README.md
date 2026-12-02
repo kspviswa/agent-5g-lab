@@ -24,22 +24,11 @@ No NAS, NGAP, SCTP, GTP-U, N1/N2/N3/N4, authentication vectors, or packet forwar
 
 Agent Mesh Desktop is the operator portal and agent runtime: one process with an in-memory event broker and the Agent Mesh UI. Documented UI default is `http://127.0.0.1:8800/`. Declarative agents in `infra/solace/` all reference the `general` model alias.
 
-The desktop binary is installed at `~/.local/share/solace-agent-mesh`. On this machine it does not start yet:
+This machine is a headless server. It has no display, so the Agent Mesh desktop window cannot run here, and `make setup` does not install WebKit or GTK.
 
-```text
-libwebkit2gtk-4.1.so.0: cannot open shared object file
-```
+The `sam` CLI can still run subcommands such as `sam --help` and `sam config` without opening a window. Starting `solace-agent-mesh` with no arguments tries to open that window, which fails with no `DISPLAY`. The portal at `http://127.0.0.1:8800/` is served by that desktop process, so it is not available on this host.
 
-`make setup` and `make install` install those libraries with sudo (`libwebkit2gtk-4.1-0`, `libgtk-3-0`, `libssl3`), then create the Python virtualenv. Launch the app after that:
-
-```sh
-export PATH="$HOME/.local/bin:$PATH"
-alias sam='solace-agent-mesh'
-solace-agent-mesh
-sam analytics disable
-```
-
-`make run` does not start the desktop app. The lab demos call the agents' HTTP skills directly, which is what fits this machine and what works before WebKit is installed.
+`make run` starts only the lab listeners. The demos use those.
 
 The lab event log is `data/events.sqlite`. The desktop in-memory broker is not a client bus for these topics unless you point the app at a separate Solace broker, which this demo does not do. `shared/lab5g/events.py` is the adapter. A Solace publisher can replace the SQLite backend later without changing the workflow.
 
@@ -104,7 +93,7 @@ Reject leaves the incident unapplied. Apply before approval returns `NOT_APPROVE
 
 - One AMF, one SMF, one UPF, and one gNB. A larger NF count is rejected.
 - At most 20 UEs.
-- Linux desktop Agent Mesh is experimental. This copy cannot open until WebKitGTK 4.1 is installed.
+- This host has no display. The Agent Mesh desktop window and its port-8800 portal are not used. Lab demos run through the local listeners.
 - The manifest was not applied with `sam config apply`, because the CLI cannot start without that library.
 - Desktop is for local build and test. Production Kubernetes or Agent Mesh Cloud needs a Solace license. This demo uses neither.
 
