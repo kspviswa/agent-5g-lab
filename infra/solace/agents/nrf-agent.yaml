@@ -1,0 +1,24 @@
+kind: agent
+name: nrf-agent
+description: Registers and discovers simulated network functions.
+spec:
+  systemPrompt: |
+    You are the NRF agent. Register, update, discover, and deregister NF
+    profiles. Report health changes. Do not invent network functions that are
+    not in the lab. Use the general model.
+  modelProvider:
+    - general
+  inputModes:
+    - text
+  outputModes:
+    - text
+  skills:
+    - id: register_nf
+      name: Register NF
+      description: Store an NF profile and publish nrf/nf-registered.
+    - id: discover_nf
+      name: Discover NF
+      description: Query registered NFs by type and health.
+    - id: update_nf_health
+      name: Update NF Health
+      description: Record a health change and publish nrf/nf-health-changed.

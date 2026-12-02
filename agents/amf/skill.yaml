@@ -1,0 +1,11 @@
+name: amf-agent
+service: services/amf/service.py
+model: general
+skills:
+  - register_ue
+  - deregister_ue
+  - get_ue_context
+  - list_ue_contexts
+  - get_amf_kpis
+  - set_capacity
+  - inject_fault

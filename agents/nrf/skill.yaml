@@ -1,0 +1,11 @@
+name: nrf-agent
+service: services/nrf/service.py
+model: general
+skills:
+  - register_nf
+  - update_nf
+  - deregister_nf
+  - get_nf
+  - discover_nf
+  - list_nf_instances
+  - update_nf_health

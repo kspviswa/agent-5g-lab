@@ -1,0 +1,11 @@
+name: lab-orchestrator
+service: services/orchestrator/workflow.py
+model: general
+skills:
+  - create_lab
+  - deploy_lab
+  - validate_lab
+  - request_remediation_approval
+  - apply_approved_remediation
+  - terminate_lab
+  - get_lab_status

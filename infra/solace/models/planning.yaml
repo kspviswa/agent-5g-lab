@@ -1,0 +1,10 @@
+kind: model
+name: planning
+description: Same shared model as general, used by the planning alias.
+spec:
+  provider: custom
+  modelName: ${LLM_MODEL}
+  apiBase: ${LLM_BASE_URL}
+  authConfig:
+    type: apikey
+    api_key: ${LLM_API_KEY}

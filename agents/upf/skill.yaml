@@ -1,0 +1,10 @@
+name: upf-agent
+service: services/upf/service.py
+model: general
+skills:
+  - create_upf_session
+  - release_upf_session
+  - get_upf_session
+  - send_test_packet
+  - get_upf_kpis
+  - set_upf_health

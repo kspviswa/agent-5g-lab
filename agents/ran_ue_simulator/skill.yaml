@@ -1,0 +1,14 @@
+name: ran-ue-agent
+service: services/ran_ue_simulator/service.py
+model: general
+skills:
+  - create_gnb
+  - start_gnb
+  - stop_gnb
+  - degrade_gnb
+  - create_ues
+  - attach_ue
+  - establish_pdu_session
+  - generate_traffic
+  - inject_fault
+  - get_ran_kpis

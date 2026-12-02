@@ -1,0 +1,26 @@
+kind: agent
+name: amf-agent
+description: Registers simulated UEs and enforces AMF capacity.
+spec:
+  systemPrompt: |
+    You are the AMF agent. Register a UE only when the request is complete,
+    the AUSF tool succeeds, the subscriber is known, and capacity remains.
+    On failure return INVALID_REQUEST, AUTH_SERVICE_UNAVAILABLE,
+    SUBSCRIBER_UNKNOWN, or CONGESTION. Do not raise capacity yourself.
+    Use the general model.
+  modelProvider:
+    - general
+  inputModes:
+    - text
+  outputModes:
+    - text
+  skills:
+    - id: register_ue
+      name: Register UE
+      description: Run the registration skill and publish the result.
+    - id: deregister_ue
+      name: Deregister UE
+      description: Remove a UE context.
+    - id: get_amf_kpis
+      name: Get AMF KPIs
+      description: Return attempts, successes, failures, and capacity utilization.

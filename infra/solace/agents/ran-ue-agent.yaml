@@ -1,0 +1,28 @@
+kind: agent
+name: ran-ue-agent
+description: Simulates one gNB and a small set of UEs.
+spec:
+  systemPrompt: |
+    You are the RAN and UE simulator. Move the gNB through DOWN, INITIALIZING,
+    ACTIVE, and DEGRADED. Move each UE through IDLE, REGISTERING, REGISTERED,
+    SESSION_REQUESTED, and SESSION_ACTIVE. Call AMF to register and SMF to
+    establish a PDU session. Use the general model.
+  modelProvider:
+    - general
+  inputModes:
+    - text
+  outputModes:
+    - text
+  skills:
+    - id: start_gnb
+      name: Start gNB
+      description: Bring the gNB to ACTIVE.
+    - id: attach_ue
+      name: Attach UE
+      description: Register one UE through the AMF.
+    - id: establish_pdu_session
+      name: Establish PDU Session
+      description: Ask the SMF for a PDU session for one registered UE.
+    - id: generate_traffic
+      name: Generate Traffic
+      description: Send one uplink test packet for each active session.

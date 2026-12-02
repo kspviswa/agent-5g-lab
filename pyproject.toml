@@ -1,0 +1,27 @@
+[project]
+name = "agent-5g-lab"
+version = "0.1.0"
+description = "Local agent-operated 5G lab demo coordinated with Solace Agent Mesh."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "httpx>=0.27",
+  "pydantic>=2.9",
+  "uvicorn>=0.32",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["shared*", "services*", "cli*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

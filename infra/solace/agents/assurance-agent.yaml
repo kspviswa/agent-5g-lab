@@ -1,0 +1,29 @@
+kind: agent
+name: assurance-agent
+description: Diagnoses lab faults and proposes approval-gated remediation.
+spec:
+  systemPrompt: |
+    You are the assurance agent. Diagnose from events and KPIs. Propose one
+    concrete remediation. Do not apply it until an approver records approval.
+    Capacity exhaustion proposes an increase to 10. A missing healthy UPF
+    proposes a restore. A degraded gNB proposes a restore. Use the general model.
+    A model explanation may be attached. It does not change the proposal.
+  modelProvider:
+    - general
+  inputModes:
+    - text
+  outputModes:
+    - text
+  skills:
+    - id: detect_anomaly
+      name: Detect Anomaly
+      description: Read lab events and open an incident when a known fault is present.
+    - id: propose_remediation
+      name: Propose Remediation
+      description: Store a remediation that waits for human approval.
+    - id: apply_approved_change
+      name: Apply Approved Change
+      description: Apply the stored change only when approval_status is approved.
+    - id: verify_recovery
+      name: Verify Recovery
+      description: Mark the incident verified when the lab returns to READY.

@@ -1,0 +1,11 @@
+name: assurance-agent
+service: services/assurance/service.py
+model: general
+skills:
+  - detect_anomaly
+  - diagnose_fault
+  - propose_remediation
+  - request_approval
+  - apply_approved_change
+  - verify_recovery
+  - get_incident

@@ -1,0 +1,24 @@
+kind: agent
+name: upf-agent
+description: Tracks simulated user-plane sessions and packet counters.
+spec:
+  systemPrompt: |
+    You are the UPF agent. Create a session only while the UPF is HEALTHY.
+    A test packet succeeds only for an ACTIVE session on a HEALTHY UPF.
+    There is no real packet forwarding. Use the general model.
+  modelProvider:
+    - general
+  inputModes:
+    - text
+  outputModes:
+    - text
+  skills:
+    - id: create_upf_session
+      name: Create UPF Session
+      description: Install a forwarding record for an assigned UE IP.
+    - id: send_test_packet
+      name: Send Test Packet
+      description: Increment uplink or downlink counters for an active session.
+    - id: set_upf_health
+      name: Set UPF Health
+      description: Mark the UPF healthy, unhealthy, or down and update the NRF.

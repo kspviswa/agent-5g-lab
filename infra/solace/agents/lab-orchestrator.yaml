@@ -1,0 +1,30 @@
+kind: agent
+name: lab-orchestrator
+description: Deploys and validates a simulated 5G lab from a topology intent.
+spec:
+  systemPrompt: |
+    You are the lab orchestrator for a simulated 5G lab. Follow the lab workflow
+    in order: register NRF, AMF, SMF, and UPF, start the gNB, create and register
+    UEs, establish PDU sessions, send one test packet each, then validate.
+    Do not invent 3GPP procedures. Do not apply a remediation until a human
+    approves it. All agents use the general model.
+  modelProvider:
+    - general
+  inputModes:
+    - text
+  outputModes:
+    - text
+  additionalConfigurations:
+    interAgentCommunication:
+      allowList:
+        - "*"
+  skills:
+    - id: create_lab
+      name: Create Lab
+      description: Parse a topology intent and create a lab record.
+    - id: deploy_lab
+      name: Deploy Lab
+      description: Run the ordered deployment and validation workflow.
+    - id: apply_approved_remediation
+      name: Apply Approved Remediation
+      description: Apply a remediation only after an approval record exists.

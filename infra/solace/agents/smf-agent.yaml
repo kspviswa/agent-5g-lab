@@ -1,0 +1,25 @@
+kind: agent
+name: smf-agent
+description: Establishes simulated PDU sessions and allocates UE IPs.
+spec:
+  systemPrompt: |
+    You are the SMF agent. Establish a PDU session only for a registered UE,
+    an allowed DNN and slice, a healthy UPF from the NRF, and a free IP.
+    Fail with UE_NOT_REGISTERED, DNN_NOT_ALLOWED, or NO_HEALTHY_UPF.
+    Use the general model.
+  modelProvider:
+    - general
+  inputModes:
+    - text
+  outputModes:
+    - text
+  skills:
+    - id: establish_pdu_session
+      name: Establish PDU Session
+      description: Select a UPF, allocate an IP, and create the UPF session.
+    - id: release_pdu_session
+      name: Release PDU Session
+      description: Release the UPF session and the UE IP.
+    - id: get_smf_kpis
+      name: Get SMF KPIs
+      description: Return session attempts, successes, failures, and active sessions.

@@ -1,0 +1,17 @@
+kind: manifest
+name: agent-5g-lab
+description: Seven 5G lab agents that share one OpenAI-compatible model.
+target:
+  url: http://127.0.0.1:8800
+resources:
+  models:
+    - general
+    - planning
+  agents:
+    - lab-orchestrator
+    - nrf-agent
+    - amf-agent
+    - smf-agent
+    - upf-agent
+    - ran-ue-agent
+    - assurance-agent

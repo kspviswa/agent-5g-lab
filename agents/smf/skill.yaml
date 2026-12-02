@@ -1,0 +1,10 @@
+name: smf-agent
+service: services/smf/service.py
+model: general
+skills:
+  - establish_pdu_session
+  - release_pdu_session
+  - get_pdu_session
+  - list_pdu_sessions
+  - get_smf_kpis
+  - inject_fault
