@@ -30,10 +30,9 @@ The desktop binary is installed at `~/.local/share/solace-agent-mesh`. On this m
 libwebkit2gtk-4.1.so.0: cannot open shared object file
 ```
 
-Install the library, then launch it:
+`make setup` and `make install` install those libraries with sudo (`libwebkit2gtk-4.1-0`, `libgtk-3-0`, `libssl3`), then create the Python virtualenv. Launch the app after that:
 
 ```sh
-sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libssl3
 export PATH="$HOME/.local/bin:$PATH"
 alias sam='solace-agent-mesh'
 solace-agent-mesh
@@ -77,7 +76,6 @@ Events for every agent: `data/events.sqlite`.
 ## Run
 
 ```sh
-python3 -m venv .venv
 make setup
 make run
 make demo-happy-path

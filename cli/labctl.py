@@ -258,8 +258,8 @@ def sam_sync() -> None:
     if probe.returncode != 0:
         sys.stderr.write(probe.stderr or probe.stdout)
         raise SystemExit(
-            "sam cannot start. Install WebKitGTK, then rerun:\n"
-            "  sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libssl3"
+            "sam cannot start. Install the desktop libraries, then rerun:\n"
+            "  make setup"
         )
     subprocess.run(
         [str(binary), "config", "apply", "-m", str(manifest)],
