@@ -136,7 +136,7 @@ No Solace Cloud token, license key, or broker password is required.
 
 1. This host is headless. `make setup` and `make install` only create the Python virtualenv. They do not install WebKit or GTK, and they do not start the desktop window.
 2. Start `solace-agent-mesh` from a session that has a display, or use the portal if the process binds port 8800.
-3. Open `http://127.0.0.1:8100/settings` and save the base URL, model, and API key.
+3. Open `http://<this-server-ip>:8100/` for the operator UI, and `/settings` on that same host to save the base URL, model, and API key. The page has no login.
 4. Run `make sam-sync-model` after the desktop app is up so portal chat uses that same model.
 
 ## 10. Fallback if a desktop capability is missing
@@ -157,7 +157,7 @@ This machine has 3.8 GiB RAM and about 18 GiB free disk. The design stays inside
 - No Docker images, no local model, no extra database server.
 - `make run` does not start the Agent Mesh desktop process. The desktop bundle is about 600 MiB on disk and links WebKitGTK, which is the heavy part. Start it only when you want the portal.
 - UE count for a lab is capped at 20. The demos use 5.
-- Uvicorn runs one worker per listener, bound to 127.0.0.1, with access logs off. Application logs are structured JSON.
+- Uvicorn runs one worker per listener, with access logs off. The orchestrator binds `0.0.0.0` so the operator page is reachable off-box. The other listeners bind `127.0.0.1`. Application logs are structured JSON.
 
 Solace Agent Mesh Desktop **2.617.0** (linux arm64, WebKitGTK 4.1) is installed at `~/.local/share/solace-agent-mesh`. The binary does not start yet:
 

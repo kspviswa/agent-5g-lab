@@ -169,6 +169,10 @@ class LabStore:
             items.append(item)
         return items
 
+    def list_labs(self) -> list[dict[str, Any]]:
+        rows = self.db.execute("SELECT * FROM labs ORDER BY created_at DESC").fetchall()
+        return [_lab(row) for row in rows]
+
     def tasks(self, lab_id: str) -> list[dict[str, Any]]:
         rows = self.db.execute(
             "SELECT * FROM tasks WHERE lab_id = ? ORDER BY updated_at", (lab_id,)

@@ -4,10 +4,10 @@ from typing import Any
 from urllib.parse import parse_qs
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from services.orchestrator import workflow
+from services.orchestrator import pages, workflow
 from shared.lab5g.events import list_events
 from shared.lab5g.http import request_json, service_urls
 from shared.lab5g.rbac import require
@@ -32,18 +32,79 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Lab Orchestrator", version="0.1.0")
     instrument(app, "orchestrator")
 
+    @app.get("/", response_class=HTMLResponse)
+    def home(request: Request) -> HTMLResponse:
+        return HTMLResponse(pages.home_page(error=request.query_params.get("error", "")))
+
+    @app.get("/ui/labs/{lab_id}", response_class=HTMLResponse)
+    def ui_lab(lab_id: str, request: Request) -> HTMLResponse:
+        body = pages.lab_page(lab_id, error=request.query_params.get("error", ""))
+        if body is None:
+            return HTMLResponse(pages.home_page(error=f"No lab {lab_id}"), status_code=404)
+        return HTMLResponse(body)
+
+    @app.post("/ui/labs")
+    async def ui_create(request: Request) -> RedirectResponse:
+        form = await _form(request)
+        raw_capacity = form.get("amf_capacity", "").strip()
+        capacity = None
+        if raw_capacity:
+            try:
+                capacity = int(raw_capacity)
+            except ValueError:
+                return pages._redirect_home("AMF capacity must be a whole number.")
+        return pages.create_and_deploy(form.get("intent", "").strip(), capacity)
+
+    @app.post("/ui/scenarios/{kind}")
+    def ui_scenario(kind: str) -> RedirectResponse:
+        if kind not in {"happy", "overload", "upf"}:
+            return pages._redirect_home("Unknown scenario.")
+        return pages.run_scenario(kind)
+
+    @app.post("/ui/labs/{lab_id}/approve")
+    async def ui_approve(lab_id: str, request: Request) -> RedirectResponse:
+        form = await _form(request)
+        return pages.decide_incident(lab_id, form.get("incident_id", ""), "approved")
+
+    @app.post("/ui/labs/{lab_id}/reject")
+    async def ui_reject(lab_id: str, request: Request) -> RedirectResponse:
+        form = await _form(request)
+        return pages.decide_incident(lab_id, form.get("incident_id", ""), "rejected")
+
+    @app.post("/ui/labs/{lab_id}/apply")
+    async def ui_apply(lab_id: str, request: Request) -> RedirectResponse:
+        form = await _form(request)
+        return pages.apply_incident(lab_id, form.get("incident_id", ""))
+
+    @app.post("/ui/labs/{lab_id}/deploy")
+    def ui_deploy(lab_id: str) -> RedirectResponse:
+        return pages.redeploy(lab_id)
+
+    @app.post("/ui/labs/{lab_id}/upf")
+    def ui_upf(lab_id: str) -> RedirectResponse:
+        return pages.inject_fault(lab_id, "upf")
+
+    @app.post("/ui/labs/{lab_id}/overload")
+    def ui_overload(lab_id: str) -> RedirectResponse:
+        return pages.inject_fault(lab_id, "overload")
+
+    @app.post("/ui/labs/{lab_id}/gnb")
+    def ui_gnb(lab_id: str) -> RedirectResponse:
+        return pages.inject_fault(lab_id, "gnb")
+
     @app.get("/settings", response_class=HTMLResponse)
     def get_settings() -> HTMLResponse:
-        return HTMLResponse(workflow.settings_page(workflow.current_settings()))
+        return HTMLResponse(pages.settings_page())
 
     @app.post("/settings", response_class=HTMLResponse)
     async def post_settings(request: Request) -> HTMLResponse:
-        form = parse_qs((await request.body()).decode())
-        base_url = (form.get("base_url") or [""])[0]
-        model = (form.get("model") or [""])[0]
-        api_key = (form.get("api_key") or [""])[0]
-        saved = workflow.save_settings(base_url, model, api_key or None)
-        return HTMLResponse(workflow.settings_page(saved, "Saved. All seven agents use this model."))
+        form = await _form(request)
+        workflow.save_settings(
+            form.get("base_url", ""),
+            form.get("model", ""),
+            form.get("api_key") or None,
+        )
+        return HTMLResponse(pages.settings_page("Saved. All seven agents use this model."))
 
     @app.get("/api/settings")
     def get_api_settings() -> dict[str, Any]:
@@ -148,6 +209,11 @@ def create_app() -> FastAPI:
         return PlainTextResponse(workflow.render_markdown(body))
 
     return app
+
+
+async def _form(request: Request) -> dict[str, str]:
+    parsed = parse_qs((await request.body()).decode())
+    return {key: values[0] if values else "" for key, values in parsed.items()}
 
 
 def _decide(lab_id: str, incident_id: str, decision: str, identity: str) -> Any:

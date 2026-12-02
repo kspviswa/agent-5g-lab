@@ -2,6 +2,7 @@
 
 import os
 import signal
+import socket
 import threading
 import time
 
@@ -31,6 +32,30 @@ class _Server(uvicorn.Server):
         return None
 
 
+def bind_host(name: str) -> str:
+    """The operator UI is reachable off-box. Simulated NFs stay on localhost."""
+    if name == "orchestrator":
+        return os.environ.get("LAB_BIND_HOST", "0.0.0.0")
+    return os.environ.get("LAB_INTERNAL_HOST", "127.0.0.1")
+
+
+def advertise_host() -> str:
+    configured = os.environ.get("LAB_ADVERTISE_HOST", "").strip()
+    if configured:
+        return configured
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("192.0.2.1", 80))
+        address = sock.getsockname()[0]
+    except OSError:
+        address = ""
+    finally:
+        sock.close()
+    if address and not address.startswith("127."):
+        return address
+    return "this-server"
+
+
 def start_listeners() -> tuple[list[_Server], list[threading.Thread]]:
     servers: list[_Server] = []
     threads: list[threading.Thread] = []
@@ -38,7 +63,7 @@ def start_listeners() -> tuple[list[_Server], list[threading.Thread]]:
         port = int(os.environ.get(env_name, str(default)))
         config = uvicorn.Config(
             factory(),
-            host="127.0.0.1",
+            host=bind_host(name),
             port=port,
             log_level="warning",
             access_log=False,
@@ -67,8 +92,10 @@ def stop_listeners(servers: list[_Server], threads: list[threading.Thread]) -> N
 
 def main() -> None:
     servers, threads = start_listeners()
-    print("5G lab listeners ready on 127.0.0.1 ports 8100-8106", flush=True)
-    print("Model settings: http://127.0.0.1:8100/settings", flush=True)
+    ui_port = int(os.environ.get("ORCHESTRATOR_PORT", "8100"))
+    print("5G lab listeners ready. NRF through assurance stay on 127.0.0.1 ports 8101-8106", flush=True)
+    print(f"Operator UI: http://{advertise_host()}:{ui_port}/", flush=True)
+    print("No login on that page. Limit who can reach the port.", flush=True)
     stop = threading.Event()
 
     def _handle(signum: int, _frame: object) -> None:

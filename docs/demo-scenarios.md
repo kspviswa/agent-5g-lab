@@ -1,6 +1,6 @@
 # Demo scenarios
 
-Start the listeners with `make run`. Each demo is one command and writes `reports/<lab_id>.json` and `reports/<lab_id>.md`.
+Start the listeners with `make run`. Open `http://<this-server-ip>:8100/` and use the scenario buttons, or run one `make demo-*` command. Each demo writes `reports/<lab_id>.json` and `reports/<lab_id>.md`. On the web page, AMF overload and UPF failure stop until you approve and apply.
 
 ## Happy path
 

@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  operator[Operator CLI or settings page]
+  operator[Operator browser on :8100 or CLI]
   orch[Orchestrator :8100]
   nrf[NRF :8101]
   amf[AMF :8102]
@@ -33,7 +33,7 @@ flowchart LR
   sam -. same agent definitions .-> orch
 ```
 
-One OS process hosts the seven listeners so the demo stays small on a 4 GiB machine. Each agent still owns its module, its skill functions, and its SQLite file.
+One OS process hosts the seven listeners so the demo stays small on a 4 GiB machine. Each agent still owns its module, its skill functions, and its SQLite file. The orchestrator binds `0.0.0.0:8100` so a browser on another machine can open the operator page. The other six listeners bind `127.0.0.1`.
 
 Deploy order:
 

@@ -143,6 +143,35 @@ def test_reject_blocks_apply(stack):
     assert response.json()["detail"]["cause"] == "NOT_APPROVED"
 
 
+def test_operator_ui_overload_approval(stack):
+    base = f"http://127.0.0.1:{stack['orchestrator']}"
+    home = httpx.get(f"{base}/", timeout=5)
+    assert home.status_code == 200
+    assert "Happy path" in home.text
+    assert "AMF overload" in home.text
+    started = httpx.post(f"{base}/ui/scenarios/overload", timeout=30, follow_redirects=True)
+    assert started.status_code == 200
+    assert "AWAITING_APPROVAL" in started.text
+    assert "Increase AMF capacity from 3 to 10." in started.text
+    incident_id = started.text.split("name='incident_id' value='", 1)[1].split("'", 1)[0]
+    lab_id = started.url.path.rstrip("/").split("/")[-1]
+    approved = httpx.post(
+        f"{base}/ui/labs/{lab_id}/approve",
+        data={"incident_id": incident_id},
+        timeout=20,
+        follow_redirects=True,
+    )
+    assert "Apply" in approved.text
+    applied = httpx.post(
+        f"{base}/ui/labs/{lab_id}/apply",
+        data={"incident_id": incident_id},
+        timeout=30,
+        follow_redirects=True,
+    )
+    assert applied.status_code == 200
+    assert "READY" in applied.text
+
+
 def test_settings_page_saves_one_model(stack):
     base = f"http://127.0.0.1:{stack['orchestrator']}"
     page = httpx.get(f"{base}/settings", timeout=5)

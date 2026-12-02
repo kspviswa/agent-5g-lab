@@ -28,15 +28,21 @@ This machine is a headless server. It has no display, so the Agent Mesh desktop 
 
 The `sam` CLI can still run subcommands such as `sam --help` and `sam config` without opening a window. Starting `solace-agent-mesh` with no arguments tries to open that window, which fails with no `DISPLAY`. The portal at `http://127.0.0.1:8800/` is served by that desktop process, so it is not available on this host.
 
-`make run` starts only the lab listeners. The demos use those.
+`make run` starts the lab listeners. The operator UI is the page on port 8100. The demos use the same listeners.
 
 The lab event log is `data/events.sqlite`. The desktop in-memory broker is not a client bus for these topics unless you point the app at a separate Solace broker, which this demo does not do. `shared/lab5g/events.py` is the adapter. A Solace publisher can replace the SQLite backend later without changing the workflow.
 
 Portal approval of a tool call is a Solace feature (`sam` task streaming `--hil-approve` / `--hil-deny`, and the built-in human-in-the-loop tools). Lab remediation uses a local approver role. That gate is not Solace RBAC.
 
+## Operator UI
+
+After `make run`, open `http://<this-server-ip>:8100/` from another machine. The startup log prints the address it detected. The page runs the three scenarios, shows each lab, and approves or rejects a proposal. There is no login. Anyone who can reach port 8100 can operate the lab, so limit that port to people who should have that access.
+
+The orchestrator listens on `0.0.0.0` (`LAB_BIND_HOST` overrides it). NRF, AMF, SMF, UPF, RAN, and assurance stay on `127.0.0.1`. The browser talks only to port 8100. Those other ports are for the lab process itself.
+
 ## Shared model
 
-Open `http://127.0.0.1:8100/settings` after `make run`. Enter one OpenAI-compatible base URL, model name, and API key. Every agent uses that one model. The key is stored in `data/settings.sqlite` (mode 0600) and is not printed back.
+Open `http://<this-server-ip>:8100/settings`. Enter one OpenAI-compatible base URL, model name, and API key. Every agent uses that one model. The key is stored in `data/settings.sqlite` (mode 0600) and is not printed back. Leave the key blank on a later save to keep the current key.
 
 Scripted demos do not call the model. Skills are deterministic. If a key is set, assurance may attach a short explanation. If the call fails, the diagnosis still stands.
 
@@ -73,7 +79,7 @@ make demo-upf-failure
 make stop
 ```
 
-`make test` runs the unit and end-to-end tests. They passed locally: 13 tests.
+`make test` runs the unit and end-to-end tests.
 
 Other targets: `status`, `logs`, `events`, `report`, `approve-remediation`, `reject-remediation`, `inject-amf-overload`, `inject-upf-failure`, `degrade-gnb`. `LAB_ID` and `INCIDENT_ID` are Makefile variables.
 
@@ -93,7 +99,7 @@ Reject leaves the incident unapplied. Apply before approval returns `NOT_APPROVE
 
 - One AMF, one SMF, one UPF, and one gNB. A larger NF count is rejected.
 - At most 20 UEs.
-- This host has no display. The Agent Mesh desktop window and its port-8800 portal are not used. Lab demos run through the local listeners.
+- This host has no display. The Agent Mesh desktop window and its port-8800 portal are not used. Use the operator page on port 8100, or the `make demo-*` commands on the server.
 - The manifest was not applied with `sam config apply`, because the CLI cannot start without that library.
 - Desktop is for local build and test. Production Kubernetes or Agent Mesh Cloud needs a Solace license. This demo uses neither.
 
